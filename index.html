@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Portal - Attendance & Marksheet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- FULL-SCREEN STAGE 0: TEACHER NAME ENTRY & WARM GREETING SCREEN -->
+  <section id="welcome-screen" class="fullscreen-stage warm-bg-default no-print">
+    <div class="fullscreen-topbar">
+      <div class="live-clock-chip" id="liveClockChip">Welcome</div>
+      <button type="button" id="welcomeThemeBtn" class="btn btn-glass">Dark Mode</button>
+    </div>
+
+    <div class="fullscreen-center">
+      <!-- Step 0A: Full-Screen Name Entry Card -->
+      <div id="teacher-entry-card" class="welcome-card">
+        <div class="welcome-badge" id="liveTimePeriodBadge">Welcome Educator</div>
+        <h1>Teacher Academic Portal</h1>
+        <p class="welcome-lead">Please enter your name to personalize your workspace.</p>
+
+        <form id="teacher-welcome-form" class="welcome-form">
+          <div class="form-group">
+            <label for="welcomeTeacherInput">Class Teacher Name</label>
+            <input
+              type="text"
+              id="welcomeTeacherInput"
+              placeholder="e.g., Vighnesh Jamsutkar"
+              required
+              autocomplete="name"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Continue &rarr;</button>
+        </form>
+      </div>
+
+      <!-- Step 0B: Full-Screen Warm Greeting & Inspirational Thought -->
+      <div id="greeting-banner-card" class="greeting-hero hidden">
+        <div class="greeting-icon" id="greetingIcon">&#9728;&#65039;</div>
+        <span class="greeting-time-tag" id="greetingTimeTag">MORNING SESSION</span>
+        <h1 id="greetingHeadline">Good Morning, Teacher!</h1>
+        <p class="greeting-subtext" id="greetingSubtext">
+          Wishing you a bright, warm, and productive day with your students.
+        </p>
+
+        <!-- Motivational / Happy Thought Box -->
+        <div class="thought-box">
+          <span class="thought-label">&#10024; Thought for Today</span>
+          <blockquote id="motivationalQuoteText">
+            "A good teacher can inspire hope, ignite the imagination, and instill a love of learning."
+          </blockquote>
+          <cite id="motivationalQuoteAuthor">&mdash; Brad Henry</cite>
+          <div class="thought-actions">
+            <button type="button" id="nextQuoteBtn" class="btn-text-link">Next Happy Thought &#8635;</button>
+          </div>
+        </div>
+
+        <button type="button" id="enterAppNowBtn" class="btn btn-portal-launch">
+          Go to Academic Portal &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP INTERFACE (Hidden until teacher clicks "Go to Academic Portal") -->
+  <div id="main-app-interface" class="container hidden">
+
+    <!-- GLOBAL TOP BAR WITH DARK/LIGHT MODE, SWITCH TEACHER & HOME BUTTON -->
+    <header class="page-header no-print">
+      <div class="header-top-row">
+        <div>
+          <span class="header-greeting-pill" id="headerGreetingPill">Welcome, Teacher</span>
+          <h1 id="portalTitle">Teacher Academic Portal</h1>
+          <p id="portalSubtitle">Select a module below to manage attendance, create marksheets, or view saved records.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="homeNavBtn" class="btn btn-theme hidden">&larr; Home</button>
+          <button type="button" id="switchTeacherBtn" class="btn btn-theme">Switch Teacher</button>
+          <button type="button" id="themeToggleBtn" class="btn btn-theme">Dark Mode</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LANDING DASHBOARD SCREEN (3 BUTTONS: ATTENDANCE, MARKSHEET, SAVED MARKSHEETS) -->
+    <div id="home-dashboard" class="dashboard-grid-3 no-print">
+      <button type="button" id="openAttendanceBtn" class="portal-card-btn">
+        <div>
+          <div class="portal-icon">&#128203;</div>
+          <h2>Attendance</h2>
+          <p>Manage student directory, mark daily roll-call, send parent WhatsApp/SMS alerts, and export monthly reports.</p>
+        </div>
+        <span class="portal-cta">Open Attendance &rarr;</span>
+      </button>
+
+      <button type="button" id="openMarksheetBtn" class="portal-card-btn">
+        <div>
+          <div class="portal-icon">&#127891;</div>
+          <h2>Marksheet</h2>
+          <p>Enter marks, customize branding &amp; signatures, and generate printable report cards.</p>
+        </div>
+        <span class="portal-cta">Create Marksheet &rarr;</span>
+      </button>
+
+      <button type="button" id="openSavedBtn" class="portal-card-btn">
+        <div>
+          <div class="portal-icon">&#128193;</div>
+          <h2>Saved Marksheets <span id="savedCountBadge" class="count-badge">0</span></h2>
+          <p>View, print, or manage previously saved student marksheets.</p>
+        </div>
+        <span class="portal-cta">View Saved Records &rarr;</span>
+      </button>
+    </div>
+
+    <!-- =========================================================================
+         STANDALONE ATTENDANCE MODULE (COMPLETELY SEPARATE FROM MARKSHEET DATA)
+         ========================================================================= -->
+    <div id="attendance-section" class="hidden">
+      <!-- INITIAL SCHOOL / CLASSES SETUP CARD -->
+      <section id="att_welcomeScreen" class="att-setup-wrapper no-print">
+        <div class="att-welcome-card">
+          <div class="att-brand-badge">ATTENDANCE PRO</div>
+          <h2>Welcome to Smart Attendance Portal</h2>
+          <p class="att-welcome-desc">
+            Confirm or enter your School, Coaching Class, or Institute name below. This name will appear on your attendance register, printed PDF reports, and at the end of every parent WhatsApp/SMS alert.
+          </p>
+
+          <form id="att_schoolSetupForm" class="att-welcome-form" autocomplete="off">
+            <div class="att-form-group">
+              <label for="att_schoolNameInput">School / Classes Name *</label>
+              <input
+                type="text"
+                id="att_schoolNameInput"
+                placeholder="e.g., Ramji Assar Vidyalaya or Bright Minds Classes"
+                required
+              />
+            </div>
+
+            <div class="att-form-group">
+              <label for="att_schoolSubInput">Tagline / Branch / Teacher Name (Optional)</label>
+              <input
+                type="text"
+                id="att_schoolSubInput"
+                placeholder="e.g., Automated Register & Parent Notifications"
+              />
+            </div>
+
+            <div class="att-setup-actions">
+              <button type="submit" class="btn btn-primary">
+                Save &amp; Open Attendance Register &rarr;
+              </button>
+              <button type="button" id="att_backToDashboardFromSetupBtn" class="btn btn-secondary">
+                &larr; Back to Portal Home
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MAIN ATTENDANCE WORKSPACE -->
+      <div id="att_mainAppWrapper" class="att-app-wrapper hidden">
+        <div class="att-sub-header no-print">
+          <div class="att-header-left">
+            <div class="att-brand-badge">ATTENDANCE PRO</div>
+            <div>
+              <h2 id="att_headerSchoolTitle">Student Attendance &amp; Parent Alert System</h2>
+              <p id="att_headerSchoolSubtitle" class="att-subtitle">Automated Register &amp; Parent Notifications</p>
+            </div>
+          </div>
+          <div class="att-header-right">
+            <span id="att_autoSaveBadge" class="att-save-badge">&#9679; All changes auto-saved</span>
+            <button id="att_editSchoolBtn" class="btn btn-secondary btn-sm" type="button">&#127979; Change School Name</button>
+          </div>
+        </div>
+
+        <nav class="att-main-tabs no-print" role="tablist">
+          <button class="att-tab-btn active" data-att-tab="att_studentsTab" type="button">
+            1. Student &amp; Parent Directory
+          </button>
+          <button class="att-tab-btn" data-att-tab="att_markTab" type="button">
+            2. Mark Daily Attendance
+          </button>
+          <button class="att-tab-btn" data-att-tab="att_reportTab" type="button">
+            3. Daily Report &amp; Parent SMS
+          </button>
+          <button class="att-tab-btn" data-att-tab="att_monthlyTab" type="button">
+            4. Monthly Report
+          </button>
+        </nav>
+
+        <div class="att-inner-container">
+          <!-- ==================== TAB 1: STUDENT & PARENT DIRECTORY ==================== -->
+          <section id="att_studentsTab" class="att-tab-panel active">
+            <!-- Bulk CSV Import Card -->
+            <div class="att-card att-csv-import-card">
+              <div class="att-card-header att-row-between">
+                <div>
+                  <h3>Bulk Import Class List (Excel / CSV)</h3>
+                  <span class="att-hint">Download the blank CSV template, fill in your students in Excel/Sheets, and upload it here.</span>
+                </div>
+                <div class="att-toolbar">
+                  <button type="button" id="att_downloadCsvTemplateBtn" class="btn btn-secondary btn-sm">
+                    &#11015; Download Blank CSV Template
+                  </button>
+                  <label for="att_csvFileInput" class="btn btn-primary btn-sm att-file-upload-label">
+                    &#128194; Upload CSV File
+                  </label>
+                  <input type="file" id="att_csvFileInput" accept=".csv,text/csv" class="hidden" />
+                </div>
+              </div>
+              <div id="att_csvImportSummary" class="att-csv-status-banner hidden"></div>
+            </div>
+
+            <div class="att-card">
+              <div class="att-card-header">
+                <h3>Add / Edit Single Student &amp; Parent Details</h3>
+                <span class="att-hint">Data saves automatically in your browser as you add or edit records (separate from Marksheets).</span>
+              </div>
+
+              <form id="att_studentForm" class="att-grid-form" autocomplete="off">
+                <input type="hidden" id="att_editStudentId" />
+
+                <div class="att-form-group">
+                  <label for="att_rollNo">Roll No. *</label>
+                  <input type="text" id="att_rollNo" placeholder="e.g., 101" required />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_stdDiv">Standard &amp; Division *</label>
+                  <input type="text" id="att_stdDiv" placeholder="e.g., 8-A" required />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_studentName">Student Full Name *</label>
+                  <input type="text" id="att_studentName" placeholder="e.g., Aarav Sharma" required />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_studentPhone">Student Phone</label>
+                  <input type="tel" id="att_studentPhone" placeholder="e.g., 9876543210" />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_studentEmail">Student Email ID</label>
+                  <input type="email" id="att_studentEmail" placeholder="e.g., aarav@school.edu" />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_parentName">Parent / Guardian Name *</label>
+                  <input type="text" id="att_parentName" placeholder="e.g., Rajesh Sharma" required />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_parentPhone">Parent Phone Number (for WhatsApp/SMS) *</label>
+                  <input type="tel" id="att_parentPhone" placeholder="e.g., 9820012345" required />
+                </div>
+
+                <div class="att-form-group">
+                  <label for="att_parentEmail">Parent Email ID</label>
+                  <input type="email" id="att_parentEmail" placeholder="e.g., rajesh.sharma@gmail.com" />
+                </div>
+
+                <div class="att-form-actions att-full-width">
+                  <button type="submit" id="att_saveStudentBtn" class="btn btn-primary">
+                    + Save Student Record
+                  </button>
+                  <button type="button" id="att_resetFormBtn" class="btn btn-secondary">
+                    Clear Form
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="att-card">
+              <div class="att-card-header att-row-between">
+                <div>
+                  <h3>Saved Students (<span id="att_totalStudentsCount">0</span>)</h3>
+                  <span class="att-hint">Click "Edit" to update; changes auto-save immediately.</span>
+                </div>
+                <div class="att-toolbar">
+                  <input type="search" id="att_searchStudentInput" class="att-search-input" placeholder="Search student name, roll, class, parent..." />
+                  <button type="button" id="att_loadSampleBtn" class="btn btn-secondary btn-sm">Load Sample Data</button>
+                </div>
+              </div>
+
+              <div class="att-table-wrapper">
+                <table class="att-data-table">
+                  <thead>
+                    <tr>
+                      <th>Roll</th>
+                      <th>Class</th>
+                      <th>Student Name</th>
+                      <th>Student Contact</th>
+                      <th>Parent Name</th>
+                      <th>Parent Phone</th>
+                      <th>Parent Email</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="att_studentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 2: MARK DAILY ATTENDANCE ==================== -->
+          <section id="att_markTab" class="att-tab-panel">
+            <div class="att-card">
+              <div class="att-card-header att-row-between">
+                <div>
+                  <h3>Daily Attendance Roll-Call</h3>
+                  <span class="att-hint">Select date, class, or search a student to mark attendance. Saves automatically.</span>
+                </div>
+                <div class="att-toolbar">
+                  <input type="search" id="att_markSearchInput" class="att-search-input" placeholder="Search student name or roll no..." />
+                  <label class="att-inline-label">
+                    Date:
+                    <input type="date" id="att_attendanceDate" />
+                  </label>
+                  <label class="att-inline-label">
+                    Class:
+                    <select id="att_markClassFilter">
+                      <option value="ALL">All Classes</option>
+                    </select>
+                  </label>
+                  <button type="button" id="att_markAllPresentBtn" class="btn btn-emerald btn-sm">
+                    &#10003; Mark All Present
+                  </button>
+                </div>
+              </div>
+
+              <div class="att-table-wrapper">
+                <table class="att-data-table">
+                  <thead>
+                    <tr>
+                      <th>Roll No.</th>
+                      <th>Class</th>
+                      <th>Student Name</th>
+                      <th>Parent Name &amp; Phone</th>
+                      <th>Attendance Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="att_markAttendanceBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Overall Attendance Summary After Marking -->
+            <div class="att-card att-summary-card">
+              <div class="att-card-header att-row-between">
+                <h3>Overall Attendance Summary (<span id="att_summaryDateLabel">Today</span>)</h3>
+                <button type="button" id="att_goToReportBtn" class="btn btn-primary btn-sm">
+                  Proceed to Daily Report &amp; Parent Alerts &rarr;
+                </button>
+              </div>
+
+              <div class="att-stats-grid">
+                <div class="att-stat-box">
+                  <span class="att-stat-label">Total Students</span>
+                  <span class="att-stat-value" id="att_statTotal">0</span>
+                </div>
+                <div class="att-stat-box att-stat-present">
+                  <span class="att-stat-label">Present</span>
+                  <span class="att-stat-value" id="att_statPresent">0</span>
+                </div>
+                <div class="att-stat-box att-stat-absent">
+                  <span class="att-stat-label">Absent</span>
+                  <span class="att-stat-value" id="att_statAbsent">0</span>
+                </div>
+                <div class="att-stat-box att-stat-late">
+                  <span class="att-stat-label">Late</span>
+                  <span class="att-stat-value" id="att_statLate">0</span>
+                </div>
+                <div class="att-stat-box att-stat-percent">
+                  <span class="att-stat-label">Attendance %</span>
+                  <span class="att-stat-value" id="att_statPercent">0%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 3: DAILY REPORT & PARENT MESSAGING ==================== -->
+          <section id="att_reportTab" class="att-tab-panel">
+            <div class="att-card">
+              <div class="att-card-header att-row-between">
+                <div>
+                  <h3>Daily Attendance Report &amp; Parent Messaging</h3>
+                  <span class="att-hint">Search student name and send instant WhatsApp or SMS alerts with your school/classes name.</span>
+                </div>
+                <div class="att-toolbar">
+                  <input type="search" id="att_reportSearchInput" class="att-search-input" placeholder="Search student name or roll no..." />
+                  <label class="att-inline-label">
+                    Report Date:
+                    <input type="date" id="att_reportDate" />
+                  </label>
+                  <label class="att-inline-label">
+                    Class:
+                    <select id="att_reportClassFilter">
+                      <option value="ALL">All Classes</option>
+                    </select>
+                  </label>
+                  <label class="att-inline-label">
+                    Channel:
+                    <select id="att_messageChannel">
+                      <option value="whatsapp">WhatsApp</option>
+                      <option value="sms">Mobile SMS App</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Sub-Tabs for Present and Absent Students -->
+              <div class="att-sub-tabs">
+                <button type="button" class="att-sub-tab-btn active" data-att-subtab="att_presentSubTab">
+                  &#10003; Present Students (<span id="att_presentTabCount">0</span>)
+                </button>
+                <button type="button" class="att-sub-tab-btn" data-att-subtab="att_absentSubTab">
+                  &#10005; Absent Students (<span id="att_absentTabCount">0</span>)
+                </button>
+              </div>
+
+              <!-- Sub-Tab 1: Present Students -->
+              <div id="att_presentSubTab" class="att-sub-panel active">
+                <div class="att-sub-panel-bar">
+                  <p>Students marked <strong>Present</strong> (or Late) on <strong class="att-selectedReportDateText"></strong>:</p>
+                  <button type="button" id="att_sendAllPresentBtn" class="btn btn-emerald btn-sm">
+                    Send Present Alert to Next Unnotified Parent
+                  </button>
+                </div>
+                <div class="att-table-wrapper">
+                  <table class="att-data-table">
+                    <thead>
+                      <tr>
+                        <th>Roll</th>
+                        <th>Class</th>
+                        <th>Student Name</th>
+                        <th>Parent Name</th>
+                        <th>Parent Phone</th>
+                        <th>Message Preview</th>
+                        <th>Alert Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="att_presentReportBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sub-Tab 2: Absent Students -->
+              <div id="att_absentSubTab" class="att-sub-panel">
+                <div class="att-sub-panel-bar">
+                  <p>Students marked <strong>Absent</strong> on <strong class="att-selectedReportDateText"></strong>:</p>
+                  <button type="button" id="att_sendAllAbsentBtn" class="btn btn-danger btn-sm">
+                    Send Absent Alert to Next Unnotified Parent
+                  </button>
+                </div>
+                <div class="att-table-wrapper">
+                  <table class="att-data-table">
+                    <thead>
+                      <tr>
+                        <th>Roll</th>
+                        <th>Class</th>
+                        <th>Student Name</th>
+                        <th>Parent Name</th>
+                        <th>Parent Phone</th>
+                        <th>Message Preview</th>
+                        <th>Alert Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="att_absentReportBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 4: MONTHLY REPORT ==================== -->
+          <section id="att_monthlyTab" class="att-tab-panel">
+            <div class="att-card att-printable-area">
+              <!-- Visible only when printing / saving as PDF -->
+              <div class="att-print-only-header">
+                <h1 id="att_printSchoolTitle">Monthly Student Attendance Register</h1>
+                <p id="att_printMetaText">Month: &mdash; | Class: All Classes</p>
+              </div>
+
+              <div class="att-card-header att-row-between no-print">
+                <div>
+                  <h3>Monthly Student Attendance Register</h3>
+                  <span class="att-hint">Cumulative monthly breakdown and full-page PDF / CSV export.</span>
+                </div>
+                <div class="att-toolbar">
+                  <input type="search" id="att_monthlySearchInput" class="att-search-input" placeholder="Search student name or roll no..." />
+                  <label class="att-inline-label">
+                    Month:
+                    <input type="month" id="att_reportMonth" />
+                  </label>
+                  <label class="att-inline-label">
+                    Class:
+                    <select id="att_monthlyClassFilter">
+                      <option value="ALL">All Classes</option>
+                    </select>
+                  </label>
+                  <button type="button" id="att_exportMonthlyCsvBtn" class="btn btn-primary btn-sm">
+                    &#11015; Export Monthly CSV
+                  </button>
+                  <button type="button" id="att_printMonthlyBtn" class="btn btn-secondary btn-sm">
+                    &#128424; Print / Save Full PDF
+                  </button>
+                </div>
+              </div>
+
+              <div class="att-table-wrapper">
+                <table class="att-data-table" id="att_monthlyReportTable">
+                  <thead>
+                    <tr>
+                      <th>Roll No.</th>
+                      <th>Class</th>
+                      <th>Student Name</th>
+                      <th>Parent Contact</th>
+                      <th>Working Days</th>
+                      <th>Present</th>
+                      <th>Late</th>
+                      <th>Absent</th>
+                      <th>Attendance %</th>
+                      <th>Standing</th>
+                    </tr>
+                  </thead>
+                  <tbody id="att_monthlyReportBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED MARKSHEETS MODULE -->
+    <div id="saved-section" class="hidden no-print">
+      <section class="card">
+        <div class="saved-header-bar">
+          <div>
+            <h2>Saved Student Marksheets</h2>
+            <p class="panel-hint" style="margin-bottom: 0;">Default format: <strong>StudentName_RollNo_Std/Div</strong></p>
+          </div>
+          <div class="saved-toolbar">
+            <input type="text" id="savedSearchInput" placeholder="Search by name, roll no, or class..." />
+            <button type="button" id="newFromSavedBtn" class="btn btn-primary">+ Create New Marksheet</button>
+          </div>
+        </div>
+
+        <div id="saved-list-container" class="saved-grid">
+          <!-- Saved marksheet cards populated by script.js -->
+        </div>
+      </section>
+    </div>
+
+    <!-- MARKSHEET MODULE WRAPPER -->
+    <div id="marksheet-module" class="hidden">
+
+      <!-- STAGE 1: DATA & MARKS ENTRY FORM -->
+      <div id="form-section" class="no-print">
+        <form id="marksheet-form">
+          <!-- 1. Class & Teacher Details -->
+          <section class="card">
+            <h2>1. Class &amp; Teacher Details</h2>
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="teacherName">Class Teacher Name</label>
+                <input type="text" id="teacherName" placeholder="Enter teacher's full name" required />
+              </div>
+              <div class="form-group">
+                <label for="standard">Standard (Class)</label>
+                <input type="text" id="standard" placeholder="e.g., 8th / VIII" required />
+              </div>
+              <div class="form-group">
+                <label for="division">Division</label>
+                <input type="text" id="division" placeholder="e.g., A" required />
+              </div>
+              <div class="form-group">
+                <label for="academicYear">Academic Year</label>
+                <input type="text" id="academicYear" value="2026 - 2027" required />
+              </div>
+              <div class="form-group span-2">
+                <label for="examTerm">Examination / Term</label>
+                <input type="text" id="examTerm" placeholder="e.g., Annual Examination" required />
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Student Personal Information -->
+          <section class="card">
+            <h2>2. Student Personal Information</h2>
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="studentName">Student Full Name</label>
+                <input type="text" id="studentName" placeholder="Surname FirstName MiddleName" required />
+              </div>
+              <div class="form-group">
+                <label for="rollNo">Roll Number</label>
+                <input type="text" id="rollNo" placeholder="e.g., 24" required />
+              </div>
+              <div class="form-group">
+                <label for="grNo">GR / Admission No.</label>
+                <input type="text" id="grNo" placeholder="e.g., 2026104" />
+              </div>
+              <div class="form-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" required />
+              </div>
+              <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="motherName">Mother's Name</label>
+                <input type="text" id="motherName" placeholder="Enter mother's name" />
+              </div>
+              <div class="form-group">
+                <label for="fatherName">Father's / Guardian's Name</label>
+                <input type="text" id="fatherName" placeholder="Enter father's name" />
+              </div>
+              <div class="form-group span-2">
+                <label for="address">Residential Address</label>
+                <input type="text" id="address" placeholder="Enter student address" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Attendance Section (Manual / Independent Marksheet Input) -->
+          <section class="card">
+            <h2>3. Attendance Record</h2>
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="totalDays">Total Working Days</label>
+                <input type="number" id="totalDays" min="1" placeholder="e.g., 200" required />
+              </div>
+              <div class="form-group">
+                <label for="presentDays">Total Days Present</label>
+                <input type="number" id="presentDays" min="0" placeholder="e.g., 186" required />
+              </div>
+              <div class="form-group">
+                <label for="attendancePercent">Attendance Percentage (Auto)</label>
+                <input type="text" id="attendancePercent" value="0.00%" readonly class="readonly-input" />
+              </div>
+            </div>
+            <p id="attendance-error" class="error-text hidden">Days present cannot be greater than total working days.</p>
+          </section>
+
+          <!-- 4. Dynamic Subjects Section -->
+          <section class="card">
+            <div class="subject-header-bar">
+              <h2>4. Subjects &amp; Marks Entry</h2>
+              <div class="subject-count-box">
+                <label for="subjectCount">Number of Subjects:</label>
+                <select id="subjectCount">
+                  <option value="3">3 Subjects</option>
+                  <option value="4" selected>4 Subjects</option>
+                  <option value="5">5 Subjects</option>
+                  <option value="6">6 Subjects</option>
+                  <option value="7">7 Subjects</option>
+                  <option value="8">8 Subjects</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="subjects-container">
+              <!-- Dynamic subject rows injected by script.js -->
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button type="reset" id="resetBtn" class="btn btn-secondary">Clear Form</button>
+            <button type="submit" class="btn btn-primary">Preview Initial Marksheet &rarr;</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STAGE 2 & STAGE 3: MARKSHEET PREVIEW, CUSTOMIZER & FINAL OUTPUT -->
+      <div id="marksheet-preview" class="hidden">
+
+        <!-- Preview Navigation & Action Bar -->
+        <div class="preview-controls no-print">
+          <button type="button" id="backToSavedListBtn" class="btn btn-secondary hidden">&larr; Back to Saved List</button>
+          <button type="button" id="backToMarksBtn" class="btn btn-secondary">&larr; Edit Marks &amp; Student Info</button>
+          <button type="button" id="backToCustomizeBtn" class="btn btn-secondary hidden">&larr; Customize Design &amp; Signatures</button>
+          <button type="button" id="saveMarksheetBtn" class="btn btn-gold hidden">&#128190; Save Marksheet</button>
+          <button type="button" id="createNewMarksheetBtn" class="btn btn-emerald hidden">+ Create New Marksheet</button>
+          <button type="button" id="printFinalBtn" onclick="window.print()" class="btn btn-primary hidden">Print / Save PDF</button>
+        </div>
+
+        <!-- STEP 2: TEACHER CUSTOMIZATION PANEL -->
+        <section id="customizer-panel" class="card no-print">
+          <h2>Step 2: Customize Branding, Signatures, Remarks, Sheet Color &amp; Font</h2>
+          <p class="panel-hint">Upload school logo and signatures (backgrounds are erased automatically), and pick sheet colors and font style.</p>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="customSchoolName">School Name</label>
+              <input type="text" id="customSchoolName" value="Ramji Assar Vidyalaya" placeholder="Enter School Name" />
+            </div>
+            <div class="form-group">
+              <label for="customSchoolLogo">Upload School Logo</label>
+              <input type="file" id="customSchoolLogo" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="customRemarks">Class Teacher's Remarks</label>
+              <input type="text" id="customRemarks" placeholder="e.g., Excellent academic performance!" />
+            </div>
+
+            <!-- Signature Uploads with Auto Background Removal -->
+            <div class="form-group">
+              <label for="teacherSigUpload">Class Teacher Signature (Auto BG Erase)</label>
+              <input type="file" id="teacherSigUpload" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="principalSigUpload">Principal Signature (Auto BG Erase)</label>
+              <input type="file" id="principalSigUpload" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="sigEraseThreshold">Signature Background Sensitivity</label>
+              <select id="sigEraseThreshold">
+                <option value="230">Light Paper (Standard)</option>
+                <option value="200" selected>Medium Shadow Paper (Recommended)</option>
+                <option value="175">Dark / Dim Photo Paper (Strong)</option>
+              </select>
+            </div>
+
+            <!-- Sheet Colors & Font -->
+            <div class="form-group">
+              <label for="sheetBgColor">Sheet Background Color</label>
+              <div class="color-picker-row">
+                <input type="color" id="sheetBgColor" value="#ffffff" />
+                <select id="sheetBgPreset">
+                  <option value="#ffffff">Classic White</option>
+                  <option value="#fffdf5">Warm Cream / Ivory</option>
+                  <option value="#f0f9ff">Soft Sky Tint</option>
+                  <option value="#f3faf7">Mint Parchment</option>
+                  <option value="#fdf4ff">Lavender Tint</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sheetAccentColor">Border &amp; Header Theme Color</label>
+              <div class="color-picker-row">
+                <input type="color" id="sheetAccentColor" value="#7f1d1d" />
+                <select id="sheetAccentPreset">
+                  <option value="#7f1d1d">Royal Maroon</option>
+                  <option value="#1e3a8a">Navy Blue</option>
+                  <option value="#064e3b">Forest Green</option>
+                  <option value="#312e81">Deep Indigo</option>
+                  <option value="#1f2937">Charcoal Black</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sheetFontFamily">Marksheet Font Style</label>
+              <select id="sheetFontFamily">
+                <option value='"Segoe UI", Tahoma, Geneva, Verdana, sans-serif'>Modern Sans (Segoe UI)</option>
+                <option value='Georgia, "Times New Roman", Times, serif'>Classic Serif (Georgia)</option>
+                <option value='"Times New Roman", Times, serif'>Formal Academic (Times New Roman)</option>
+                <option value='"Trebuchet MS", Helvetica, sans-serif'>Clean Geometric (Trebuchet)</option>
+                <option value='"Courier New", Courier, monospace'>Monospace Ledger (Courier)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="customizer-footer">
+            <button type="button" id="finalizeMarksheetBtn" class="btn btn-primary">Generate &amp; Save Final Marksheet &#10003;</button>
+          </div>
+        </section>
+
+        <!-- Final Banner showing Saved Record Name -->
+        <div id="final-status-banner" class="final-banner no-print hidden">
+          <div>
+            <strong>Final Official Marksheet Generated &amp; Saved!</strong>
+            <span class="saved-file-tag">Saved as: <code id="saved-record-filename">Student_Roll_Std/Div</code></span>
+          </div>
+        </div>
+
+        <!-- MARKSHEET SHEET (Live Preview & Final Output) -->
+        <div class="marksheet-sheet" id="printable-area">
+          <div class="sheet-border" id="sheet-inner">
+            <!-- School Header with Logo beside School Name -->
+            <div class="ms-header" id="ms-header-box">
+              <img id="out-schoolLogo" class="ms-logo hidden" alt="School Logo" />
+              <div class="ms-header-text">
+                <h1 id="out-schoolName">RAMJI ASSAR VIDYALAYA</h1>
+                <p class="ms-subtitle">STATEMENT OF MARKS &mdash; <span id="out-examTerm">ANNUAL EXAMINATION</span></p>
+                <p class="ms-year">Academic Year: <strong id="out-academicYear">2026 - 2027</strong></p>
+              </div>
+            </div>
+
+            <!-- Student & Class Info Grid -->
+            <table class="ms-info-table">
+              <tr>
+                <td><strong class="accent-label">Student Name:</strong> <span id="out-studentName"></span></td>
+                <td><strong class="accent-label">Standard / Div:</strong> <span id="out-stdDiv"></span></td>
+              </tr>
+              <tr>
+                <td><strong class="accent-label">Roll No:</strong> <span id="out-rollNo"></span></td>
+                <td><strong class="accent-label">GR / Adm. No:</strong> <span id="out-grNo"></span></td>
+              </tr>
+              <tr>
+                <td><strong class="accent-label">Date of Birth:</strong> <span id="out-dob"></span></td>
+                <td><strong class="accent-label">Gender:</strong> <span id="out-gender"></span></td>
+              </tr>
+              <tr>
+                <td><strong class="accent-label">Father's Name:</strong> <span id="out-fatherName"></span></td>
+                <td><strong class="accent-label">Mother's Name:</strong> <span id="out-motherName"></span></td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong class="accent-label">Address:</strong> <span id="out-address"></span></td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong class="accent-label">Class Teacher:</strong> <span id="out-teacherName"></span></td>
+              </tr>
+            </table>
+
+            <!-- Marks Table -->
+            <table class="ms-marks-table">
+              <thead id="ms-marks-thead">
+                <tr>
+                  <th rowspan="2">Sr.</th>
+                  <th rowspan="2">Subject Name</th>
+                  <th colspan="2">Theory</th>
+                  <th colspan="2">Practical</th>
+                  <th colspan="2">Total</th>
+                  <th rowspan="2">Grade</th>
+                </tr>
+                <tr>
+                  <th>Max</th>
+                  <th>Obtained</th>
+                  <th>Max</th>
+                  <th>Obtained</th>
+                  <th>Max</th>
+                  <th>Obtained</th>
+                </tr>
+              </thead>
+              <tbody id="out-marks-body">
+                <!-- Populated by JS -->
+              </tbody>
+              <tfoot>
+                <tr class="grand-total-row">
+                  <td colspan="6" class="text-right"><strong class="accent-label">GRAND TOTAL</strong></td>
+                  <td id="out-grandMax"><strong>0</strong></td>
+                  <td id="out-grandObt"><strong>0</strong></td>
+                  <td id="out-overallGrade"><strong>-</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Summary & Attendance Strip -->
+            <div class="ms-summary-grid">
+              <div class="summary-box" id="summary-box-1">
+                <h4 class="accent-label">Attendance Summary</h4>
+                <p>Total Working Days: <strong id="out-totalDays">0</strong></p>
+                <p>Days Present: <strong id="out-presentDays">0</strong></p>
+                <p>Attendance %: <strong id="out-attendancePercent">0%</strong></p>
+              </div>
+              <div class="summary-box" id="summary-box-2">
+                <h4 class="accent-label">Overall Result</h4>
+                <p>Percentage: <strong id="out-percentage">0.00%</strong></p>
+                <p>Overall Grade: <strong id="out-finalGrade">-</strong></p>
+                <p>Result Status: <strong id="out-resultStatus">-</strong></p>
+              </div>
+            </div>
+
+            <!-- Teacher Remarks -->
+            <div class="ms-remarks-box">
+              <strong class="accent-label">Class Teacher's Remarks:</strong> <span id="out-teacherRemarks">Good progress.</span>
+            </div>
+
+            <!-- Signatures with Transparent Image Slots -->
+            <div class="ms-signatures" id="ms-signatures-box">
+              <div class="sig-block">
+                <div class="sig-img-wrap">
+                  <img id="out-teacherSigImg" class="sig-img hidden" alt="Class Teacher Signature" />
+                </div>
+                <div class="sig-line"></div>
+                <p>Class Teacher (<span id="out-sigTeacher"></span>)</p>
+              </div>
+
+              <div class="sig-block">
+                <div class="sig-img-wrap"></div>
+                <div class="sig-line"></div>
+                <p>Parent / Guardian</p>
+              </div>
+
+              <div class="sig-block">
+                <div class="sig-img-wrap">
+                  <img id="out-principalSigImg" class="sig-img hidden" alt="Principal Signature" />
+                </div>
+                <div class="sig-line"></div>
+                <p>Principal &amp; School Seal</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Used by Attendance Module) -->
+  <div id="att_toast" class="att-toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
